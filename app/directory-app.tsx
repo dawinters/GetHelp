@@ -1,0 +1,521 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DOUBLE_ESCAPE_WINDOW_MS, quickExit } from "./safety";
+
+export type Resource = {
+  id: string;
+  category: CategoryId;
+  name: string;
+  hotline: string;
+  phone: string;
+  address: string;
+  transit: string;
+  website: string;
+  hours: string;
+  description: string;
+  eligibility: string;
+  is247: boolean;
+  immediateCrisis: boolean;
+  walkIn: boolean;
+  appointmentRequired: boolean;
+  languages: string[];
+};
+
+type CategoryId =
+  | "domestic-violence"
+  | "human-trafficking"
+  | "parenting"
+  | "aging"
+  | "housing"
+  | "essentials";
+type Language = "en" | "es";
+type FilterId = "immediateCrisis" | "walkIn" | "appointmentRequired" | "is247";
+
+const categories: Array<{
+  id: CategoryId;
+  icon: string;
+  title: Record<Language, string>;
+  short: Record<Language, string>;
+}> = [
+  {
+    id: "domestic-violence",
+    icon: "◒",
+    title: { en: "Domestic Violence Support", es: "Apoyo por violencia doméstica" },
+    short: { en: "Safety planning, shelter & advocacy", es: "Plan de seguridad, refugio y apoyo" },
+  },
+  {
+    id: "human-trafficking",
+    icon: "⌁",
+    title: { en: "Human Trafficking Help", es: "Ayuda contra la trata" },
+    short: { en: "Confidential response & safe options", es: "Respuesta confidencial y opciones seguras" },
+  },
+  {
+    id: "parenting",
+    icon: "◇",
+    title: { en: "Parenting & Child Resources", es: "Recursos para familias y niños" },
+    short: { en: "Supplies, coaching & family support", es: "Suministros, orientación y apoyo familiar" },
+  },
+  {
+    id: "aging",
+    icon: "◎",
+    title: { en: "Aging & Senior Support", es: "Apoyo para adultos mayores" },
+    short: { en: "Meals, mobility & caregiver support", es: "Comidas, movilidad y apoyo a cuidadores" },
+  },
+  {
+    id: "housing",
+    icon: "⌂",
+    title: { en: "Housing Assistance", es: "Asistencia de vivienda" },
+    short: { en: "Shelter, rent help & housing navigation", es: "Refugio, ayuda de alquiler y vivienda" },
+  },
+  {
+    id: "essentials",
+    icon: "+",
+    title: { en: "Food, Medical & Social Services", es: "Alimentos, salud y servicios sociales" },
+    short: { en: "Food, health care & everyday needs", es: "Alimentos, salud y necesidades básicas" },
+  },
+];
+
+const copy = {
+  en: {
+    skip: "Skip to resources",
+    brand: "Community Link",
+    navBrowse: "Browse help",
+    navAbout: "How this works",
+    language: "Language",
+    quickExit: "Quick exit",
+    floatingExit: "Quick exit / hide site",
+    privacy: "No account. No tracking. You decide what to share.",
+    eyebrow: "Free, private, local support",
+    title: "Find help near you, without the runaround.",
+    intro:
+      "Browse practical support for safety, housing, family, food, health, and aging. Start with a need or search the directory.",
+    searchLabel: "What kind of help do you need?",
+    searchPlaceholder: "Try “food,” “safe shelter,” or a language",
+    searchButton: "Search resources",
+    privacyTitle: "Your visit stays yours",
+    privacyBody:
+      "This demo does not ask for your name, save searches, or use analytics. Use Quick exit anytime, or press Escape twice.",
+    browseEyebrow: "Start with what you need",
+    browseTitle: "Browse support",
+    browseBody: "Choose a category to see matching services. You can change it anytime.",
+    viewCategory: "View resources",
+    directoryEyebrow: "Community directory",
+    allResources: "All resources",
+    results: "resources found",
+    filters: "Filter resources",
+    filtersHelp: "Selected options must all match.",
+    clearFilters: "Clear filters",
+    noResults: "No resources match these choices.",
+    noResultsHelp: "Try clearing a filter or using a broader search.",
+    crisis: "Immediate crisis",
+    walkIn: "Walk-in",
+    appointment: "Appointment required",
+    hotline247: "24/7 hotline",
+    hotline: "Crisis hotline",
+    mainPhone: "Main phone",
+    callNow: "Call now",
+    hours: "Hours",
+    location: "Location & transit",
+    eligibility: "Who can use this",
+    languages: "Languages",
+    website: "Visit website",
+    demoLabel: "Demonstration directory",
+    demoNotice:
+      "These organizations, phone numbers, and addresses are fictional examples. Replace and verify every listing before public use.",
+    howTitle: "Help without extra barriers",
+    howItems: [
+      ["Choose a need", "Start with a category or search in your own words."],
+      ["Compare options", "Check hours, eligibility, languages, and how to access care."],
+      ["Connect directly", "Call the organization or open its website. No account is needed."],
+    ],
+    footer: "A privacy-first demonstration for connecting people with local support.",
+    escapeReady: "Press Escape again to leave this site.",
+  },
+  es: {
+    skip: "Saltar a los recursos",
+    brand: "Enlace Comunitario",
+    navBrowse: "Buscar ayuda",
+    navAbout: "Cómo funciona",
+    language: "Idioma",
+    quickExit: "Salida rápida",
+    floatingExit: "Salida rápida / ocultar sitio",
+    privacy: "Sin cuenta. Sin rastreo. Usted decide qué compartir.",
+    eyebrow: "Apoyo local, gratuito y privado",
+    title: "Encuentre ayuda cerca de usted, sin complicaciones.",
+    intro:
+      "Explore apoyo práctico para seguridad, vivienda, familia, alimentos, salud y envejecimiento. Empiece con una necesidad o busque en el directorio.",
+    searchLabel: "¿Qué tipo de ayuda necesita?",
+    searchPlaceholder: "Pruebe “alimentos,” “refugio” o un idioma",
+    searchButton: "Buscar recursos",
+    privacyTitle: "Su visita le pertenece",
+    privacyBody:
+      "Esta demostración no pide su nombre, no guarda búsquedas ni usa analítica. Use Salida rápida o presione Escape dos veces.",
+    browseEyebrow: "Empiece con lo que necesita",
+    browseTitle: "Explore el apoyo",
+    browseBody: "Elija una categoría para ver servicios. Puede cambiarla en cualquier momento.",
+    viewCategory: "Ver recursos",
+    directoryEyebrow: "Directorio comunitario",
+    allResources: "Todos los recursos",
+    results: "recursos encontrados",
+    filters: "Filtrar recursos",
+    filtersHelp: "Todas las opciones elegidas deben coincidir.",
+    clearFilters: "Borrar filtros",
+    noResults: "Ningún recurso coincide con estas opciones.",
+    noResultsHelp: "Borre un filtro o use una búsqueda más amplia.",
+    crisis: "Crisis inmediata",
+    walkIn: "Sin cita",
+    appointment: "Cita requerida",
+    hotline247: "Línea 24/7",
+    hotline: "Línea de crisis",
+    mainPhone: "Teléfono principal",
+    callNow: "Llamar ahora",
+    hours: "Horario",
+    location: "Ubicación y transporte",
+    eligibility: "Quién puede usarlo",
+    languages: "Idiomas",
+    website: "Visitar sitio web",
+    demoLabel: "Directorio de demostración",
+    demoNotice:
+      "Estas organizaciones, teléfonos y direcciones son ejemplos ficticios. Reemplace y verifique cada entrada antes del uso público.",
+    howTitle: "Ayuda sin barreras adicionales",
+    howItems: [
+      ["Elija una necesidad", "Empiece con una categoría o busque con sus propias palabras."],
+      ["Compare opciones", "Revise horarios, requisitos, idiomas y cómo recibir atención."],
+      ["Conéctese directamente", "Llame o visite el sitio web. No se necesita una cuenta."],
+    ],
+    footer: "Una demostración enfocada en privacidad para conectar a la comunidad con apoyo local.",
+    escapeReady: "Presione Escape otra vez para salir del sitio.",
+  },
+} as const;
+
+const filterDefinitions: Array<{ id: FilterId; label: keyof typeof copy.en }> = [
+  { id: "immediateCrisis", label: "crisis" },
+  { id: "walkIn", label: "walkIn" },
+  { id: "appointmentRequired", label: "appointment" },
+  { id: "is247", label: "hotline247" },
+];
+
+function phoneHref(number: string) {
+  return `tel:${number.replace(/[^+\d]/g, "")}`;
+}
+
+export default function DirectoryApp({ resources }: { resources: Resource[] }) {
+  const [language, setLanguage] = useState<Language>("en");
+  const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId | "all">("all");
+  const [filters, setFilters] = useState<FilterId[]>([]);
+  const [exitMessage, setExitMessage] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const lastEscape = useRef(0);
+  const t = copy[language];
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const now = Date.now();
+      if (now - lastEscape.current <= DOUBLE_ESCAPE_WINDOW_MS) {
+        event.preventDefault();
+        quickExit();
+        return;
+      }
+      lastEscape.current = now;
+      setExitMessage(copy[language].escapeReady);
+      window.setTimeout(() => setExitMessage(""), DOUBLE_ESCAPE_WINDOW_MS);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [language]);
+
+  const filteredResources = useMemo(() => {
+    const normalized = query.trim().toLocaleLowerCase();
+    return resources.filter((resource) => {
+      const categoryMatch = selectedCategory === "all" || resource.category === selectedCategory;
+      const filtersMatch = filters.every((filter) => resource[filter]);
+      const searchText = [
+        resource.name,
+        resource.description,
+        resource.eligibility,
+        resource.address,
+        resource.transit,
+        resource.hours,
+        ...resource.languages,
+      ]
+        .join(" ")
+        .toLocaleLowerCase();
+      return categoryMatch && filtersMatch && (!normalized || searchText.includes(normalized));
+    });
+  }, [filters, query, resources, selectedCategory]);
+
+  const selectedTitle =
+    selectedCategory === "all"
+      ? t.allResources
+      : categories.find((category) => category.id === selectedCategory)?.title[language] ?? t.allResources;
+
+  function scrollToResources() {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("resources")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  function chooseCategory(category: CategoryId) {
+    setSelectedCategory(category);
+    window.requestAnimationFrame(scrollToResources);
+  }
+
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault();
+    scrollToResources();
+  }
+
+  return (
+    <>
+      <a className="skip-link" href="#resources">
+        {t.skip}
+      </a>
+      <div className="privacy-bar">
+        <span aria-hidden="true">●</span> {t.privacy}
+      </div>
+      <header className="site-header" id="top">
+        <a className="brand" href="#top" aria-label={`${t.brand} home`}>
+          <span className="logo-placeholder" aria-hidden="true">CL</span>
+          <span>{t.brand}</span>
+        </a>
+        <nav aria-label="Primary navigation">
+          <a href="#browse">{t.navBrowse}</a>
+          <a href="#how">{t.navAbout}</a>
+        </nav>
+        <div className="header-actions">
+          <label className="language-control">
+            <span>{t.language}</span>
+            <select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+          <button className="exit-button header-exit" type="button" onClick={quickExit}>
+            <span aria-hidden="true">↗</span> {t.quickExit}
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-main">
+            <p className="eyebrow">{t.eyebrow}</p>
+            <h1 id="hero-title">{t.title}</h1>
+            <p className="hero-copy">{t.intro}</p>
+            <form className="search-form" role="search" onSubmit={submitSearch}>
+              <label htmlFor="resource-search">{t.searchLabel}</label>
+              <div className="search-row">
+                <span className="search-icon" aria-hidden="true">⌕</span>
+                <input
+                  ref={searchRef}
+                  id="resource-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={t.searchPlaceholder}
+                />
+                <button type="submit">{t.searchButton}</button>
+              </div>
+            </form>
+          </div>
+          <aside className="privacy-note" aria-labelledby="privacy-title">
+            <span className="privacy-mark" aria-hidden="true">◌</span>
+            <div>
+              <h2 id="privacy-title">{t.privacyTitle}</h2>
+              <p>{t.privacyBody}</p>
+            </div>
+          </aside>
+        </section>
+
+        <section className="browse-section" id="browse" aria-labelledby="browse-title">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t.browseEyebrow}</p>
+              <h2 id="browse-title">{t.browseTitle}</h2>
+            </div>
+            <p>{t.browseBody}</p>
+          </div>
+          <div className="category-grid">
+            {categories.map((category, index) => (
+              <button
+                className="category-card"
+                type="button"
+                key={category.id}
+                onClick={() => chooseCategory(category.id)}
+                aria-pressed={selectedCategory === category.id}
+              >
+                <span className="category-topline">
+                  <span className="category-index">0{index + 1}</span>
+                  <span className="category-icon" aria-hidden="true">{category.icon}</span>
+                </span>
+                <strong>{category.title[language]}</strong>
+                <span>{category.short[language]}</span>
+                <span className="category-link">{t.viewCategory} <span aria-hidden="true">→</span></span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="directory-section" id="resources" aria-labelledby="directory-title">
+          <div className="directory-heading">
+            <div>
+              <p className="eyebrow">{t.directoryEyebrow}</p>
+              <h2 id="directory-title">{selectedTitle}</h2>
+              <p className="result-count" aria-live="polite">
+                {filteredResources.length} {t.results}
+              </p>
+            </div>
+            {selectedCategory !== "all" && (
+              <button className="text-button" type="button" onClick={() => setSelectedCategory("all")}>
+                {t.allResources} <span aria-hidden="true">×</span>
+              </button>
+            )}
+          </div>
+
+          <div className="directory-layout">
+            <aside className="filters" aria-labelledby="filter-title">
+              <div className="filter-title-row">
+                <h3 id="filter-title">{t.filters}</h3>
+                {(filters.length > 0 || query) && (
+                  <button
+                    type="button"
+                    className="clear-button"
+                    onClick={() => {
+                      setFilters([]);
+                      setQuery("");
+                      searchRef.current?.focus();
+                    }}
+                  >
+                    {t.clearFilters}
+                  </button>
+                )}
+              </div>
+              <p>{t.filtersHelp}</p>
+              <fieldset>
+                <legend className="sr-only">{t.filters}</legend>
+                {filterDefinitions.map((filter) => (
+                  <label className="filter-option" key={filter.id}>
+                    <input
+                      type="checkbox"
+                      checked={filters.includes(filter.id)}
+                      onChange={(event) =>
+                        setFilters((current) =>
+                          event.target.checked
+                            ? [...current, filter.id]
+                            : current.filter((id) => id !== filter.id),
+                        )
+                      }
+                    />
+                    <span>{t[filter.label] as string}</span>
+                  </label>
+                ))}
+              </fieldset>
+            </aside>
+
+            <div className="resource-list">
+              {filteredResources.length === 0 ? (
+                <div className="empty-state" role="status">
+                  <span aria-hidden="true">⌕</span>
+                  <h3>{t.noResults}</h3>
+                  <p>{t.noResultsHelp}</p>
+                  <button type="button" onClick={() => { setFilters([]); setQuery(""); }}>
+                    {t.clearFilters}
+                  </button>
+                </div>
+              ) : (
+                filteredResources.map((resource) => (
+                  <article className="resource-card" key={resource.id}>
+                    <div className="resource-card-main">
+                      <div className="resource-title-row">
+                        <div>
+                          <div className="badges">
+                            {resource.immediateCrisis && <span>{t.crisis}</span>}
+                            {resource.is247 && <span>{t.hotline247}</span>}
+                            {resource.walkIn && <span>{t.walkIn}</span>}
+                          </div>
+                          <h3>{resource.name}</h3>
+                        </div>
+                        <a className="website-link" href={resource.website} target="_blank" rel="noreferrer">
+                          {t.website} <span aria-hidden="true">↗</span>
+                        </a>
+                      </div>
+                      <p className="resource-description">{resource.description}</p>
+                      <dl className="resource-details">
+                        <div>
+                          <dt><span aria-hidden="true">◷</span> {t.hours}</dt>
+                          <dd>{resource.hours}</dd>
+                        </div>
+                        <div>
+                          <dt><span aria-hidden="true">⌖</span> {t.location}</dt>
+                          <dd>{resource.address}<br /><span className="transit">{resource.transit}</span></dd>
+                        </div>
+                        <div>
+                          <dt><span aria-hidden="true">○</span> {t.eligibility}</dt>
+                          <dd>{resource.eligibility}</dd>
+                        </div>
+                      </dl>
+                      <div className="languages" aria-label={t.languages}>
+                        <strong>{t.languages}:</strong>
+                        {resource.languages.map((item) => <span key={item}>{item}</span>)}
+                      </div>
+                    </div>
+                    <div className="contact-panel">
+                      <p>{t.hotline}</p>
+                      <a className="hotline-number" href={phoneHref(resource.hotline)}>{resource.hotline}</a>
+                      <a className="call-button" href={phoneHref(resource.hotline)}>
+                        <span aria-hidden="true">☎</span> {t.callNow}
+                      </a>
+                      <p className="main-phone-label">{t.mainPhone}</p>
+                      <a href={phoneHref(resource.phone)}>{resource.phone}</a>
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="how-section" id="how" aria-labelledby="how-title">
+          <p className="eyebrow">01 — 03</p>
+          <h2 id="how-title">{t.howTitle}</h2>
+          <ol>
+            {t.howItems.map(([title, body], index) => (
+              <li key={title}>
+                <span>0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <aside className="demo-banner" aria-label={t.demoLabel}>
+          <strong>{t.demoLabel}</strong>
+          <p>{t.demoNotice}</p>
+        </aside>
+      </main>
+
+      <footer>
+        <a className="brand footer-brand" href="#top">
+          <span className="logo-placeholder" aria-hidden="true">CL</span>
+          <span>{t.brand}</span>
+        </a>
+        <p>{t.footer}</p>
+        <p>© 2026 Community Link</p>
+      </footer>
+
+      <button className="exit-button floating-exit" type="button" onClick={quickExit}>
+        <span aria-hidden="true">↗</span> {t.floatingExit}
+      </button>
+      <div className={`exit-toast ${exitMessage ? "is-visible" : ""}`} role="status" aria-live="assertive">
+        {exitMessage}
+      </div>
+    </>
+  );
+}
