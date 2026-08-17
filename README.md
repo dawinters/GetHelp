@@ -1,6 +1,6 @@
-# Community Link
+# Get Help Sacramento
 
-Community Link is a lightweight, privacy-first directory for free local social services. It includes safety controls for people who may need to leave the site quickly, responsive category and directory views, accessible filters, English/Spanish interface controls, and modular JSON data.
+Get Help Sacramento is a lightweight, privacy-first directory for free local social services. It includes safety controls for people who may need to leave the site quickly, responsive category and directory views, verified jail and court service links, accessible filters, English/Spanish interface controls, and modular JSON data.
 
 > **Important:** Every organization, phone number, address, and website in this repository is fictional demonstration data. Verify replacement listings with the service provider before any public launch.
 
@@ -38,7 +38,7 @@ Edit `data/resources.json`. Each listing must include:
 - `hours`, `description`, `eligibility`
 - `is247`, `languages`
 
-This implementation also uses `transit`, `immediateCrisis`, `walkIn`, and `appointmentRequired` to power the requested directory details and filters.
+This implementation also uses `immediateCrisis`, `walkIn`, and `appointmentRequired` to power the directory filters.
 
 Valid category values are:
 
@@ -49,7 +49,7 @@ Valid category values are:
 - `housing`
 - `essentials`
 
-Run `npm test` after every data update. Before launch, call every phone number, visit every website, and confirm hours, eligibility, language access, transit directions, and safe-location disclosure practices with each provider.
+Run `npm test` after every data update. Before launch, call every phone number, visit every website, and confirm hours, eligibility, language access, and safe-location disclosure practices with each provider.
 
 ## Test the Quick Exit safety feature
 

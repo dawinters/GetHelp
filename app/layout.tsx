@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Community Link | Free local support",
-  description: "A private, accessible directory of free local support services.",
+  title: "Get Help Sacramento | Free local support",
+  description: "A private, accessible directory of free support services in the Sacramento community.",
 };
 
 export default function RootLayout({

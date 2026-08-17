@@ -16,7 +16,7 @@ async function render() {
   );
 }
 
-test("server-renders the Community Link directory", async () => {
+test("server-renders the Get Help Sacramento directory", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
@@ -24,10 +24,16 @@ test("server-renders the Community Link directory", async () => {
   assert.equal(response.headers.get("referrer-policy"), "no-referrer");
 
   const html = await response.text();
-  assert.match(html, /<title>Community Link \| Free local support<\/title>/i);
-  assert.match(html, /Find help near you, without the runaround\./);
+  assert.match(html, /<title>Get Help Sacramento \| Free local support<\/title>/i);
+  assert.match(html, /get-help-sacramento-logo\.png/i);
+  assert.match(html, /Find help near you, right here in Sacramento\./);
   assert.match(html, /Domestic Violence Support/);
   assert.match(html, /Harborlight Safety Center \(Demo\)/);
+  assert.match(html, /Jail and court services/);
+  assert.match(html, /Sacramento Superior Court/);
+  assert.match(html, /https:\/\/www\.saccourt\.ca\.gov\/self-help\/restraining-orders/);
+  assert.match(html, /https:\/\/www\.sacsheriff\.com\/inmateinformation\/SearchByXref\.aspx/);
+  assert.match(html, /https:\/\/ciris\.mt\.cdcr\.ca\.gov\//);
   assert.match(html, /Quick exit/);
   assert.match(html, /Demonstration directory/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);

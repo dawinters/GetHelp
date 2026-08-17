@@ -10,7 +10,6 @@ export type Resource = {
   hotline: string;
   phone: string;
   address: string;
-  transit: string;
   website: string;
   hours: string;
   description: string;
@@ -34,60 +33,107 @@ type FilterId = "immediateCrisis" | "walkIn" | "appointmentRequired" | "is247";
 
 const categories: Array<{
   id: CategoryId;
-  icon: string;
   title: Record<Language, string>;
   short: Record<Language, string>;
 }> = [
   {
     id: "domestic-violence",
-    icon: "◒",
     title: { en: "Domestic Violence Support", es: "Apoyo por violencia doméstica" },
     short: { en: "Safety planning, shelter & advocacy", es: "Plan de seguridad, refugio y apoyo" },
   },
   {
     id: "human-trafficking",
-    icon: "⌁",
     title: { en: "Human Trafficking Help", es: "Ayuda contra la trata" },
     short: { en: "Confidential response & safe options", es: "Respuesta confidencial y opciones seguras" },
   },
   {
     id: "parenting",
-    icon: "◇",
     title: { en: "Parenting & Child Resources", es: "Recursos para familias y niños" },
     short: { en: "Supplies, coaching & family support", es: "Suministros, orientación y apoyo familiar" },
   },
   {
     id: "aging",
-    icon: "◎",
     title: { en: "Aging & Senior Support", es: "Apoyo para adultos mayores" },
     short: { en: "Meals, mobility & caregiver support", es: "Comidas, movilidad y apoyo a cuidadores" },
   },
   {
     id: "housing",
-    icon: "⌂",
     title: { en: "Housing Assistance", es: "Asistencia de vivienda" },
     short: { en: "Shelter, rent help & housing navigation", es: "Refugio, ayuda de alquiler y vivienda" },
   },
   {
     id: "essentials",
-    icon: "+",
     title: { en: "Food, Medical & Social Services", es: "Alimentos, salud y servicios sociales" },
     short: { en: "Food, health care & everyday needs", es: "Alimentos, salud y necesidades básicas" },
+  },
+];
+
+const justiceServices: Array<{
+  title: Record<Language, string>;
+  source: Record<Language, string>;
+  description: Record<Language, string>;
+  href: string;
+}> = [
+  {
+    title: { en: "Restraining orders", es: "Órdenes de restricción" },
+    source: { en: "Sacramento Superior Court", es: "Tribunal Superior de Sacramento" },
+    description: {
+      en: "Learn about the types of civil restraining orders, their eligibility requirements, and the steps required to request an order.",
+      es: "Conozca los tipos de órdenes civiles de restricción, sus requisitos y los pasos para solicitar una orden.",
+    },
+    href: "https://www.saccourt.ca.gov/self-help/restraining-orders",
+  },
+  {
+    title: { en: "Court calendar", es: "Calendario judicial" },
+    source: { en: "Sacramento Superior Court", es: "Tribunal Superior de Sacramento" },
+    description: {
+      en: "Use the search feature to find criminal hearing information by department and hearing date.",
+      es: "Use la búsqueda para encontrar información de audiencias penales por departamento y fecha.",
+    },
+    href: "https://www.saccourt.ca.gov/online-services/court-calendar",
+  },
+  {
+    title: { en: "Inmate information", es: "Información de personas detenidas" },
+    source: { en: "Sacramento County Sheriff", es: "Alguacil del Condado de Sacramento" },
+    description: {
+      en: "Search Sacramento County custody information and find details that can help family members communicate with a person in custody.",
+      es: "Busque información de custodia del Condado de Sacramento y datos para ayudar a familiares a comunicarse con una persona detenida.",
+    },
+    href: "https://www.sacsheriff.com/inmateinformation/SearchByXref.aspx",
+  },
+  {
+    title: { en: "Victims of Violence Alerts", es: "Alertas para víctimas de violencia" },
+    source: { en: "Sacramento County District Attorney", es: "Fiscalía del Condado de Sacramento" },
+    description: {
+      en: "Sign up for VIVA notifications for Sacramento County cases involving domestic and family violence and other violent felony crimes.",
+      es: "Inscríbase para recibir notificaciones VIVA sobre casos del Condado de Sacramento relacionados con violencia doméstica, familiar y otros delitos violentos graves.",
+    },
+    href: "https://www.sacda.org/how-do-i/get-information/sirens/",
+  },
+  {
+    title: { en: "Inmate locator services", es: "Localizador de personas encarceladas" },
+    source: { en: "California CDCR", es: "Departamento de Correcciones de California" },
+    description: {
+      en: "Use CDCR’s public search service to access selected information about people incarcerated in California state facilities.",
+      es: "Use el servicio público de búsqueda de CDCR para consultar información seleccionada sobre personas encarceladas en centros estatales de California.",
+    },
+    href: "https://ciris.mt.cdcr.ca.gov/",
   },
 ];
 
 const copy = {
   en: {
     skip: "Skip to resources",
-    brand: "Community Link",
+    brand: "Get Help Sacramento",
     navBrowse: "Browse help",
+    navJustice: "Jail & court",
     navAbout: "How this works",
     language: "Language",
     quickExit: "Quick exit",
     floatingExit: "Quick exit / hide site",
     privacy: "No account. No tracking. You decide what to share.",
     eyebrow: "Free, private, local support",
-    title: "Find help near you, without the runaround.",
+    title: "Find help near you, right here in Sacramento.",
     intro:
       "Browse practical support for safety, housing, family, food, health, and aging. Start with a need or search the directory.",
     searchLabel: "What kind of help do you need?",
@@ -116,13 +162,22 @@ const copy = {
     mainPhone: "Main phone",
     callNow: "Call now",
     hours: "Hours",
-    location: "Location & transit",
+    location: "Location",
     eligibility: "Who can use this",
     languages: "Languages",
     website: "Visit website",
     demoLabel: "Demonstration directory",
     demoNotice:
       "These organizations, phone numbers, and addresses are fictional examples. Replace and verify every listing before public use.",
+    justiceEyebrow: "Court and custody information",
+    justiceTitle: "Jail and court services",
+    justiceIntro:
+      "Jail and court services are essential parts of the criminal justice system. Jails provide safe and secure custody for people who have been arrested and charged with crimes. Courts hear criminal cases and determine their outcomes.",
+    justiceGuide:
+      "Use the services below to locate court dates, custody information, victim alerts, and more.",
+    justiceNote:
+      "Please note: These services open external government websites. Get Help Sacramento is not responsible for their content.",
+    justiceLink: "Open service",
     howTitle: "Help without extra barriers",
     howItems: [
       ["Choose a need", "Start with a category or search in your own words."],
@@ -134,15 +189,16 @@ const copy = {
   },
   es: {
     skip: "Saltar a los recursos",
-    brand: "Enlace Comunitario",
+    brand: "Get Help Sacramento",
     navBrowse: "Buscar ayuda",
+    navJustice: "Cárcel y tribunales",
     navAbout: "Cómo funciona",
     language: "Idioma",
     quickExit: "Salida rápida",
     floatingExit: "Salida rápida / ocultar sitio",
     privacy: "Sin cuenta. Sin rastreo. Usted decide qué compartir.",
     eyebrow: "Apoyo local, gratuito y privado",
-    title: "Encuentre ayuda cerca de usted, sin complicaciones.",
+    title: "Encuentre ayuda aquí mismo en Sacramento.",
     intro:
       "Explore apoyo práctico para seguridad, vivienda, familia, alimentos, salud y envejecimiento. Empiece con una necesidad o busque en el directorio.",
     searchLabel: "¿Qué tipo de ayuda necesita?",
@@ -171,13 +227,22 @@ const copy = {
     mainPhone: "Teléfono principal",
     callNow: "Llamar ahora",
     hours: "Horario",
-    location: "Ubicación y transporte",
+    location: "Ubicación",
     eligibility: "Quién puede usarlo",
     languages: "Idiomas",
     website: "Visitar sitio web",
     demoLabel: "Directorio de demostración",
     demoNotice:
       "Estas organizaciones, teléfonos y direcciones son ejemplos ficticios. Reemplace y verifique cada entrada antes del uso público.",
+    justiceEyebrow: "Información judicial y de custodia",
+    justiceTitle: "Servicios de cárcel y tribunales",
+    justiceIntro:
+      "Los servicios de cárcel y tribunales son partes esenciales del sistema de justicia penal. Las cárceles mantienen la custodia segura de personas arrestadas y acusadas de delitos. Los tribunales atienden casos penales y determinan sus resultados.",
+    justiceGuide:
+      "Use los servicios a continuación para encontrar fechas judiciales, información de custodia, alertas para víctimas y más.",
+    justiceNote:
+      "Aviso: Estos servicios abren sitios web gubernamentales externos. Get Help Sacramento no es responsable de su contenido.",
+    justiceLink: "Abrir servicio",
     howTitle: "Ayuda sin barreras adicionales",
     howItems: [
       ["Elija una necesidad", "Empiece con una categoría o busque con sus propias palabras."],
@@ -241,7 +306,6 @@ export default function DirectoryApp({ resources }: { resources: Resource[] }) {
         resource.description,
         resource.eligibility,
         resource.address,
-        resource.transit,
         resource.hours,
         ...resource.languages,
       ]
@@ -281,11 +345,17 @@ export default function DirectoryApp({ resources }: { resources: Resource[] }) {
       </div>
       <header className="site-header" id="top">
         <a className="brand" href="#top" aria-label={`${t.brand} home`}>
-          <span className="logo-placeholder" aria-hidden="true">CL</span>
-          <span>{t.brand}</span>
+          <img
+            className="brand-logo"
+            src="/get-help-sacramento-logo.png"
+            width="653"
+            height="227"
+            alt={t.brand}
+          />
         </a>
         <nav aria-label="Primary navigation">
           <a href="#browse">{t.navBrowse}</a>
+          <a href="#justice">{t.navJustice}</a>
           <a href="#how">{t.navAbout}</a>
         </nav>
         <div className="header-actions">
@@ -342,7 +412,7 @@ export default function DirectoryApp({ resources }: { resources: Resource[] }) {
             <p>{t.browseBody}</p>
           </div>
           <div className="category-grid">
-            {categories.map((category, index) => (
+            {categories.map((category) => (
               <button
                 className="category-card"
                 type="button"
@@ -350,10 +420,6 @@ export default function DirectoryApp({ resources }: { resources: Resource[] }) {
                 onClick={() => chooseCategory(category.id)}
                 aria-pressed={selectedCategory === category.id}
               >
-                <span className="category-topline">
-                  <span className="category-index">0{index + 1}</span>
-                  <span className="category-icon" aria-hidden="true">{category.icon}</span>
-                </span>
                 <strong>{category.title[language]}</strong>
                 <span>{category.short[language]}</span>
                 <span className="category-link">{t.viewCategory} <span aria-hidden="true">→</span></span>
@@ -453,7 +519,7 @@ export default function DirectoryApp({ resources }: { resources: Resource[] }) {
                         </div>
                         <div>
                           <dt><span aria-hidden="true">⌖</span> {t.location}</dt>
-                          <dd>{resource.address}<br /><span className="transit">{resource.transit}</span></dd>
+                          <dd>{resource.address}</dd>
                         </div>
                         <div>
                           <dt><span aria-hidden="true">○</span> {t.eligibility}</dt>
@@ -481,6 +547,38 @@ export default function DirectoryApp({ resources }: { resources: Resource[] }) {
           </div>
         </section>
 
+        <section className="justice-section" id="justice" aria-labelledby="justice-title">
+          <div className="justice-intro">
+            <div>
+              <p className="eyebrow">{t.justiceEyebrow}</p>
+              <h2 id="justice-title">{t.justiceTitle}</h2>
+            </div>
+            <div className="justice-copy">
+              <p>{t.justiceIntro}</p>
+              <p>{t.justiceGuide}</p>
+            </div>
+          </div>
+          <p className="external-note">
+            <span aria-hidden="true">↗</span> {t.justiceNote}
+          </p>
+          <div className="justice-grid">
+            {justiceServices.map((service) => (
+              <a
+                className="justice-card"
+                href={service.href}
+                target="_blank"
+                rel="noreferrer"
+                key={service.href}
+              >
+                <span className="justice-source">{service.source[language]}</span>
+                <h3>{service.title[language]}</h3>
+                <p>{service.description[language]}</p>
+                <span className="justice-link">{t.justiceLink} <span aria-hidden="true">↗</span></span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section className="how-section" id="how" aria-labelledby="how-title">
           <p className="eyebrow">01 — 03</p>
           <h2 id="how-title">{t.howTitle}</h2>
@@ -502,12 +600,17 @@ export default function DirectoryApp({ resources }: { resources: Resource[] }) {
       </main>
 
       <footer>
-        <a className="brand footer-brand" href="#top">
-          <span className="logo-placeholder" aria-hidden="true">CL</span>
-          <span>{t.brand}</span>
+        <a className="brand footer-brand" href="#top" aria-label={`${t.brand} home`}>
+          <img
+            className="brand-logo footer-logo"
+            src="/get-help-sacramento-logo.png"
+            width="653"
+            height="227"
+            alt={t.brand}
+          />
         </a>
         <p>{t.footer}</p>
-        <p>© 2026 Community Link</p>
+        <p>© 2026 Get Help Sacramento</p>
       </footer>
 
       <button className="exit-button floating-exit" type="button" onClick={quickExit}>
