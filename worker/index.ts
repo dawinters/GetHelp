@@ -49,7 +49,11 @@ const worker = {
     headers.set("X-Frame-Options", "DENY");
     headers.set("Cross-Origin-Opener-Policy", "same-origin");
 
-    if (headers.get("content-type")?.startsWith("text/html")) {
+    // Vinext's static exporter treats no-store responses as dynamic and skips
+    // them. Preserve the live privacy headers while allowing the S3 build to
+    // write its one static HTML page.
+    const isStaticPrerender = process.env.VINEXT_PRERENDER === "1";
+    if (headers.get("content-type")?.startsWith("text/html") && !isStaticPrerender) {
       headers.set("Cache-Control", "no-store, max-age=0");
       if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
         headers.set(

@@ -1,0 +1,41 @@
+name: Build S3 website
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-s3:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static website
+        run: npm run build:s3
+
+      - name: Verify static entry point
+        run: test -f dist/client/index.html
+
+      - name: Package upload-ready S3 website
+        uses: actions/upload-artifact@v4
+        with:
+          name: get-help-sacramento-s3-${{ github.sha }}
+          path: dist/client/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
