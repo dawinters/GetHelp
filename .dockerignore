@@ -1,0 +1,21 @@
+.git
+.gitignore
+.DS_Store
+.env
+.env.*
+!self-host.env.example
+node_modules
+dist
+.next
+.vinext
+.wrangler
+coverage
+outputs
+work
+releases
+
+# Local conflict/duplicate copies are intentionally not part of a release.
+README 2.md
+app/globals 2.css
+app/page 2.tsx
+tests/rendered-html.test 2.mjs

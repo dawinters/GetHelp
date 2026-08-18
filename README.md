@@ -112,3 +112,5 @@ npm test
 ```
 
 Publish the validated build with Sites and keep access private during stakeholder review. Before any public deployment, replace all demo listings, complete provider verification, run a formal WCAG 2.1 AA audit, obtain a survivor-centered safety review, and document an urgent data-correction process.
+
+For deployment to your own Linux server, use the Docker and Caddy package described in [`SELF_HOSTING.md`](SELF_HOSTING.md). It runs the same production build behind automatically managed HTTPS and does not add analytics, trackers, or third-party cookies.
